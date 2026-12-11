@@ -1,0 +1,47 @@
+digraph P {
+  rankdir=LR; splines=true; nodesep=0.45; ranksep=0.55; fontname="Arial"; bgcolor="white";
+  node [fontname="Arial", fontsize=11]; edge [fontname="Arial", fontsize=10];
+  start [shape=circle, label="", width=0.3, style=filled, fillcolor="#7bc67b"];
+  reg   [shape=box, style="rounded,filled", fillcolor="#e8e8e8", label="Регистрация заявки\n(system, 1000 = 100%)"];
+  pp    [shape=box, style="rounded,filled", fillcolor="#cfe3f7", label="Первичная проверка\n(specialist)\n1174 выполнений / 1000 экз."];
+  g1    [shape=diamond, label="X1\nрезультат", width=1.0, style=filled, fillcolor="#fff2b3"];
+  sr    [shape=box, style="rounded,filled", fillcolor="#cfe3f7", label="Согласование\nруководителем (manager)\n1129 выполнений / 955 экз."];
+  g2    [shape=diamond, label="X2\nрезультат", width=1.0, style=filled, fillcolor="#fff2b3"];
+  rw    [shape=box, style="rounded,filled", fillcolor="#f7d9c4", label="Доработка заявки\n(requester)\n174 выполнений / 156 экз."];
+  pb    [shape=box, style="rounded,filled", fillcolor="#cfe3f7", label="Проверка бюджета\n(finance)\n911 экз."];
+  g3    [shape=diamond, label="X3\nAmount\n> 150 000?", width=1.1, style=filled, fillcolor="#fff2b3"];
+  ds    [shape=box, style="rounded,filled", fillcolor="#cfe3f7", label="Дополнительное\nсогласование (director)\n209 экз."];
+  g4    [shape=diamond, label="X4", width=0.5, label="", style=filled, fillcolor="#fff2b3"];
+  isp   [shape=box, style="rounded,filled", fillcolor="#cfe3f7", label="Исполнение закупки\n(procurement)\n911 экз."];
+  ok    [shape=box, style="rounded,filled,bold", fillcolor="#c9eac9", label="Заявка выполнена\n(system) 911 = 91,1%"];
+  rej   [shape=box, style="rounded,filled,bold", fillcolor="#f5c6c6", label="Заявка отклонена\n(system) 63 = 6,3%"];
+  can   [shape=box, style="rounded,filled,bold", fillcolor="#f5c6c6", label="Заявка отменена\n(system) 26 = 2,6%"];
+  end1 [shape=doublecircle,label="",width=0.2,style=filled,fillcolor="#e06666"];
+  end2 [shape=doublecircle,label="",width=0.2,style=filled,fillcolor="#e06666"];
+  end3 [shape=doublecircle,label="",width=0.2,style=filled,fillcolor="#e06666"];
+
+  start -> reg;
+  reg -> pp [label="1000"];
+  pp -> g1 [label="1174"];
+  g1 -> sr [label="accept\n1129"];
+  g1 -> rej [label="reject\n45 (только 1-й проход)", color="#b03030"];
+  sr -> g2 [label="1129"];
+  g2 -> pb [label="accept\n911"];
+  g2 -> rw [label="return\n174 (≤2 раза на заявку)", color="#c06000", constraint=false];
+  rw -> pp [label="174\n(возврат)", color="#c06000", style=dashed, constraint=false];
+  g2 -> rej [label="reject\n18", color="#b03030"];
+  g2 -> can [label="cancel\n26", color="#b03030"];
+  pb -> g3 [label="911"];
+  g3 -> ds [label="да\n209"];
+  g3 -> g4 [label="нет\n702"];
+  ds -> g4 [label="209"];
+  g4 -> isp [label="911"];
+  isp -> ok [label="911"];
+  ok -> end1; rej -> end2; can -> end3;
+  subgraph cluster_leg { label="Легенда"; fontsize=11; style=dashed; color=gray;
+    l1 [shape=box,style=rounded,label="Человеческое задание\n(task_completed)",fontsize=9];
+    l2 [shape=box,style="rounded,filled,bold",fillcolor="#e8e8e8",label="Автоматическое\nсобытие (system)",fontsize=9];
+    l3 [shape=diamond,label="XOR",fontsize=9,style=filled,fillcolor="#fff2b3"];
+    l1 -> l2 [style=invis]; l2 -> l3 [style=invis];
+  }
+}
